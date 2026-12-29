@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [windows-latest, macos-latest, ubuntu-latest]
+        platform: [macos-15, macos-14]
         code: [with-fix, without-fix]
     env:
       SETUPTOOLS_SCM_PRETEND_VERSION: "2.1.1"
