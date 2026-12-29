@@ -1,0 +1,32 @@
+name: Windows and macOS test
+
+on:
+  push:
+    branches:
+      - ci/windows-macos-test
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, macos-latest, ubuntu-latest]
+        code: [with-fix, without-fix]
+    env:
+      SETUPTOOLS_SCM_PRETEND_VERSION: "2.1.1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Restore the unfixed code, keeping the new tests
+        if: matrix.code == 'without-fix'
+        shell: bash
+        run: |
+          git fetch --depth 1 origin main
+          git checkout FETCH_HEAD -- ccsdspy/decode.py ccsdspy/packet_types.py
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest --pyargs ccsdspy -q -rf
